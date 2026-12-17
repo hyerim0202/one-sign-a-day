@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>하루 한 손말 · AI 수어 학습</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= 상단 바 ================= -->
+  <header class="topbar">
+    <button class="logo" id="logoButton" type="button">
+      <span class="logo-icon">✋</span>
+      <span>하루 한 손말</span>
+    </button>
+    <span class="topbar-tag">Teachable Machine AI 수어 학습</span>
+  </header>
+
+  <main>
+
+    <!-- ================= 1. 첫 화면 ================= -->
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">AI와 함께 배우는 수어</p>
+          <h1>하루 한 걸음,<br><span class="highlight">카메라로 배우는</span> 수어</h1>
+          <p class="hero-desc">
+            그림을 보고 손 모양을 따라 하면, AI가 내 손을 보고 얼마나 비슷한지 알려줘요.
+            DAY 1부터 차근차근 시작해 보세요.
+          </p>
+          <button class="btn btn-primary btn-large" id="startButton" type="button">수어 학습하기</button>
+
+          <ol class="how-steps">
+            <li><span>1</span>그림 보기</li>
+            <li><span>2</span>카메라 앞에서 따라 하기</li>
+            <li><span>3</span>AI가 일치율 확인</li>
+          </ol>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <img class="hero-img hero-img-1" src="images/i.svg" alt="">
+          <img class="hero-img hero-img-2" src="images/love.svg" alt="">
+          <img class="hero-img hero-img-3" src="images/you.svg" alt="">
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. DAY 목록 ================= -->
+    <section class="screen" id="screen-days">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">학습 목록</p>
+          <h2>오늘은 어떤 수어를 배워 볼까요?</h2>
+        </div>
+        <div class="total-progress">
+          <span class="total-label">전체 진행률</span>
+          <strong id="totalPercent">0%</strong>
+          <div class="bar"><div class="bar-fill" id="totalBar"></div></div>
+        </div>
+      </div>
+
+      <div class="day-grid" id="dayGrid">
+        <!-- DAY 카드는 script.js에서 만들어요 -->
+      </div>
+    </section>
+
+    <!-- ================= 3. 학습 화면 ================= -->
+    <section class="screen" id="screen-lesson">
+      <div class="lesson-head">
+        <button class="btn btn-ghost btn-small" id="backButton" type="button">← DAY 목록</button>
+        <div class="lesson-title">
+          <span class="day-badge" id="lessonDay">DAY 1</span>
+          <strong id="lessonTitle">지문자 첫걸음</strong>
+        </div>
+        <div class="lesson-progress">
+          <span>진행률 <b id="lessonPercent">0%</b></span>
+          <div class="bar"><div class="bar-fill" id="lessonBar"></div></div>
+        </div>
+      </div>
+
+      <div class="lesson-body">
+
+        <!-- 왼쪽: 따라 할 수어 그림 -->
+        <article class="card sign-card">
+          <div class="sign-top">
+            <span class="sign-step" id="signStep">1 / 3</span>
+            <div class="step-dots" id="stepDots"></div>
+          </div>
+          <div class="sign-image-box">
+            <img id="signImage" src="" alt="">
+          </div>
+          <h3 class="sign-name" id="signName">ㄱ</h3>
+          <p class="sign-desc" id="signDesc"></p>
+        </article>
+
+        <!-- 오른쪽: 카메라 + AI 결과 -->
+        <article class="card camera-card">
+          <div class="camera-box">
+            <div id="webcamBox"></div>
+
+            <!-- 불러오는 중 / 오류 안내 -->
+            <div class="camera-overlay" id="loadingOverlay">
+              <div class="spinner" id="spinner"></div>
+              <p id="loadingText">AI 모델을 불러오는 중이에요…</p>
+              <button class="btn btn-primary btn-small hidden" id="retryButton" type="button">다시 시도</button>
+            </div>
+
+            <!-- 3, 2, 1 카운트다운 -->
+            <div class="camera-overlay countdown hidden" id="countdownOverlay">
+              <span class="count-number" id="countNumber">3</span>
+              <p class="count-text">따라해보세요!</p>
+            </div>
+
+            <!-- 참 잘했어요 도장 -->
+            <div class="stamp-overlay hidden" id="stampOverlay">
+              <div class="stamp">
+                <span>참</span><span>잘했어요</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="camera-side">
+          <!-- 일치율 -->
+          <div class="match">
+            <div class="match-top">
+              <span>일치율</span>
+              <strong id="matchPercent">0%</strong>
+            </div>
+            <div class="match-bar">
+              <div class="match-fill" id="matchFill"></div>
+              <div class="match-goal" title="목표 80%"><span>80%</span></div>
+            </div>
+          </div>
+
+          <!-- 피드백 문구 -->
+          <div class="feedback" id="feedback" data-type="start">
+            <strong id="feedbackTitle">따라해보세요!</strong>
+            <span id="feedbackSub">그림과 같은 손 모양을 만들어 보세요</span>
+          </div>
+
+          <!-- AI가 본 다른 손 모양 -->
+          <details class="others">
+            <summary>AI가 본 손 모양 전체 보기</summary>
+            <div class="other-list" id="otherList"></div>
+          </details>
+
+          <p class="warning hidden" id="labelWarning"></p>
+
+          <div class="lesson-buttons">
+            <button class="btn btn-ghost" id="quitButton" type="button">종료</button>
+            <button class="btn btn-secondary" id="nextButton" type="button">다음 →</button>
+          </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 4. 결과 화면 ================= -->
+    <section class="screen" id="screen-result">
+      <div class="card result-card">
+        <p class="eyebrow" id="resultDay">DAY 1</p>
+        <h2 id="resultTitle">학습 완료!</h2>
+        <p class="result-desc" id="resultDesc"></p>
+
+        <div class="result-score">
+          <div class="score-circle" id="scoreCircle">
+            <strong id="resultPercent">0%</strong>
+            <span>진행률</span>
+          </div>
+        </div>
+
+        <ul class="result-list" id="resultList"></ul>
+        <p class="result-tip hidden" id="resultTip"></p>
+
+        <div class="result-buttons">
+          <button class="btn btn-ghost" id="retryLessonButton" type="button">다시 학습하기</button>
+          <button class="btn btn-secondary" id="toDaysButton" type="button">DAY 목록으로</button>
+          <button class="btn btn-primary" id="nextDayButton" type="button">다음 DAY →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    지문자 ㄱ·ㄴ·ㄷ, 좋아요 손 모양 참고: 국립국어원 한국수어사전 · I, LOVE(L), YOU(Y): 미국 수어(ASL) 지문자
+  </footer>
+
+  <!-- Teachable Machine 모델을 실행하기 위한 라이브러리 (Teachable Machine 내보내기 코드와 같은 것) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
